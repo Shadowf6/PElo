@@ -5,12 +5,6 @@ import datetime
 import consts
 from consts import *
 
-WINRATE = 0.9
-AWPRATE = 0.15
-AUTONRATE = 0.8
-MEDIAN = 140
-AWARDRATE = 3
-AUTONWIN = 12
 
 AWARDS = {
     "Excellence": 10,
@@ -62,7 +56,6 @@ def evaluateTeam(number: str):
     rank = 0
     total = 1
 
-    # Grade can be wrong for new teams, so check high school first, then middle school
     for level in ("High+School", "Middle+School"):
         response = requests.get(f"https://events.vex.com/api/seasons/{SEASON}/skills/?search=&grade_level={level}", headers=HEADERS)
 

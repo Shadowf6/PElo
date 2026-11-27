@@ -21,6 +21,8 @@ h2 { color:var(--link); font-size:18px; margin:24px 0 8px }
 .controls { display:flex; gap:8px; flex-wrap:wrap; margin:16px 0 }
 input, select { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:3px; background:#fff }
 input[type=search] { flex:1; min-width:220px }
+.controls .clear { font:inherit; padding:6px 12px; border:1px solid var(--line); border-radius:3px; background:#fff; color:var(--link); cursor:pointer }
+.controls .clear:hover { background:#f0f6fc; border-color:var(--blue) }
 table { width:100%; border-collapse:collapse }
 th { text-align:left; font-size:12px; text-transform:uppercase; color:var(--muted); border-bottom:2px solid var(--line); padding:6px 8px }
 td { border-bottom:1px solid var(--line); padding:7px 8px; vertical-align:middle }
@@ -57,4 +59,24 @@ td { border-bottom:1px solid var(--line); padding:7px 8px; vertical-align:middle
 .notes { color:var(--muted); padding-left:18px; margin:0 }
 #divs summary { cursor:pointer; margin:24px 0 8px } #divs summary h2 { display:inline; margin:0 }
 #divs details:only-child summary { display:none }.team.r { justify-content:flex-end }
+.sim { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0 }
+.sim .side { display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:4px }
+.sim .side.red { background:rgba(255,102,102,.16) } .sim .side.blue { background:rgba(0,153,255,.14) }
+.sim .side h2 { margin:0 0 4px } .sim .side.red h2 { color:#d94a4a } .sim .side.blue h2 { color:#0077cc }
+.bar { display:flex; height:30px; border-radius:4px; overflow:hidden; color:#fff; font-weight:bold }
+.bar div { display:flex; align-items:center; justify-content:center; white-space:nowrap; overflow:hidden }
+.bar .r { background:var(--red) } .bar .b { background:var(--blue) }
+.expected { display:flex; gap:16px; margin:8px 0 }
+.expected div { flex:1; text-align:center; padding:12px 20px; border-radius:4px; font-size:44px; font-weight:bold; line-height:1.1 }
+.expected div span { display:block; font-size:12px; font-weight:normal; text-transform:uppercase; color:var(--muted) }
+.expected .r { background:rgba(255,102,102,.16); color:#d94a4a } .expected .b { background:rgba(0,153,255,.14); color:#0077cc }
+.delta.up { color:#1a8a3c } .delta.down { color:#c23a3a }
+@media (max-width:700px) { .sim { grid-template-columns:1fr } }
+.combo { position:relative } .combo input { width:100% }
+.opts { position:absolute; z-index:10; left:0; right:0; top:100%; margin:2px 0 0; padding:4px 0; list-style:none; max-height:260px; overflow-y:auto; background:#fff; border:1px solid var(--line); border-radius:4px; box-shadow:0 4px 12px rgba(0,0,0,.12) }
+.opts li { display:flex; justify-content:space-between; gap:12px; padding:6px 10px; cursor:pointer }
+.opts li:hover, .opts li.on { background:#f0f6fc } .opts li.on { box-shadow:inset 3px 0 var(--blue) }
 .team { gap:12px } .team .d { min-width:128px; white-space:nowrap } .team.r .d { text-align:right } .team.r a { text-align:right }
+.nw { white-space:nowrap }
+.controls .combo { flex:1; min-width:220px }
+header { height:64px } header .wrap { display:flex; justify-content:flex-end; padding-top:20px } header select { font-weight:bold; color:var(--link) }

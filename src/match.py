@@ -63,18 +63,34 @@ def processMatch(teams: list[str], red_score: int, blue_score: int, event_type: 
             "Changes": [f"{teams[i]}{f" ({round(vol[i], 1)}x)" if vol[i] > 1 else ""}: {"+" if change[i] >= 0 else "-"}{abs(change[i])} ({elo[i]} -> {max(0, elo[i] + change[i])})" for i in range(4)]
         }
     else:
+        if match_type == 2:
+            return {
+                "Match": match,
+                "Matchup": f"{teams[0]} + {teams[1]} vs. {teams[2]} + {teams[3]}",
+                "Score": "Unscored"
+            }
+
         side = ""
+        change = [0, 0, 0, 0]
         if red_score == 0 and blue_score != 0:
             side = "Red"
+            change = [-DQ, -DQ, DQ, DQ]
         elif red_score != 0 and blue_score == 0:
             side = "Blue"
+            change = [DQ, DQ, -DQ, -DQ]
         elif red_score == 0 and blue_score == 0:
             side = "Double"
+            change = [-DQ] * 4
+
+        elo = [consts.elos.get(t, DEFAULT_ELO) for t in teams]
+        for i in range(4):
+            consts.elos[teams[i]] = max(0, elo[i] + change[i])
 
         return {
             "Match": match,
             "Matchup": f"{teams[0]} + {teams[1]} vs. {teams[2]} + {teams[3]}",
-            "Score": f"{side} DQ"
+            "Score": f"{side} DQ",
+            "Changes": [f"{teams[i]}: {"+" if change[i] >= 0 else "-"}{abs(change[i])} ({elo[i]} -> {max(0, elo[i] + change[i])})" for i in range(4)]
         }
 
 

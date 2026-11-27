@@ -12,10 +12,11 @@ from consts import *
 from team import *
 from match import *
 
+CACHE = "../data/cache"
 round_order = {"Qual": 0, "R32": 1, "R16": 2, "QF": 3, "SF": 4, "Final": 5}
 
 
-def apiGet(url: str, cache: str = None, use_cache: bool = False, **kwargs) -> dict:
+def get(url: str, cache=None, use_cache=False, **kwargs) -> dict:
     if use_cache and os.path.exists(cache):
         try:
             with open(cache) as f:
@@ -59,8 +60,8 @@ def updateEvents(start: str, end: str):
     i = 1
 
     while True:
-        data = apiGet(f"{URL}/events",
-                      params={"season": SEASON, "page": page, "start": start, "end": end, "per_page": 250})
+        data = get(f"{URL}/events",
+                   params={"season": SEASON, "page": page, "start": start, "end": end, "per_page": 250})
 
         if not data.get("data"):
             print("Invalid time period.")
@@ -103,8 +104,67 @@ def updateEvents(start: str, end: str):
         f.write(end)
 
 
+def updateCache():
+    if not os.path.isdir(CACHE):
+        print("No cache found.")
+        return
+
+    cached = {}
+    for name in os.listdir(CACHE):
+        if not name.endswith(".json"):
+            continue
+
+        event_id, div, page = name[:-5].split("_")
+        try:
+            with open(f"{CACHE}/{name}") as f:
+                cached.setdefault((event_id, div), {})[int(page)] = json.load(f)
+        except json.decoder.JSONDecodeError:
+            cached.setdefault((event_id, div), {})[int(page)] = {}
+
+    stale = []
+    for key, pages in cached.items():
+        if pages.get(1, {}).get("confirmed_empty"):
+            continue
+
+        last = max(p.get("meta", {}).get("last_page", 1) for p in pages.values())
+        if any(not pages.get(page, {}).get("data") for page in range(1, last + 1)):
+            stale.append(key)
+
+    print(f"\nRefetching {len(stale)} of {len(cached)} cached divisions....")
+
+    for n, (event_id, div) in enumerate(stale):
+        print(f"{event_id}_{div}_1")
+        pages = cached[(event_id, div)]
+        page = 1
+
+        while True:
+            data = pages.get(page, {})
+            if not data.get("data"):
+                data = get(f"{URL}/events/{event_id}/divisions/{div}/matches",
+                           cache=f"{CACHE}/{event_id}_{div}_{page}.json", params={"page": page, "per_page": 250})
+
+            if not data.get("data") or page >= data["meta"]["last_page"]:
+                break
+            page += 1
+
+        if page == 1 and not data.get("data"):
+            path = f"{CACHE}/{event_id}_{div}_1.json"
+            data["confirmed_empty"] = True
+            with open(f"{path}.tmp", "w") as f:
+                json.dump(data, f)
+            os.replace(f"{path}.tmp", path)
+
+        ratio = (n + 1) / len(stale)
+        filled = int(50 * ratio)
+        bar = "█" * filled + "-" * (50 - filled)
+        sys.stdout.write(f"\r|{bar}| {n + 1}/{len(stale)}")
+        sys.stdout.flush()
+
+    print()
+
+
 def processEventByCode(event_code: str):
-    data = apiGet(f"{URL}/events", params={"sku": event_code})
+    data = get(f"{URL}/events", params={"sku": event_code})
 
     if not data.get("data"):
         print("Invalid event code.")
@@ -182,9 +242,8 @@ def processEvent(data: dict):
         pending = []
 
         while True:
-            data = apiGet(f"{URL}/events/{event_id}/divisions/{div}/matches",
-                          cache=f"cache/{event_id}_{div}_{page}.json", use_cache=finished,
-                          params={"page": page, "per_page": 250})
+            data = get(f"{URL}/events/{event_id}/divisions/{div}/matches", cache=f"{CACHE}/{event_id}_{div}_{page}.json",
+                       use_cache=finished, params={"page": page, "per_page": 250})
 
             if not data.get("data"):
                 break
@@ -196,7 +255,8 @@ def processEvent(data: dict):
                 if match["round"] == 1 or (len(red["teams"]) != 2 or len(blue["teams"]) != 2):
                     continue
 
-                evaluate = not (3 <= match["round"] <= 7 and (red["score"] == 0 or blue["score"] == 0))
+                evaluate = not (match["round"] in (3, 4, 5) and (red["score"] == 0 or blue["score"] == 0)) \
+                           and not (red["score"] == 0 and blue["score"] == 0)
 
                 teams = [red["teams"][0]["team"]["name"], red["teams"][1]["team"]["name"],
                          blue["teams"][0]["team"]["name"], blue["teams"][1]["team"]["name"]]

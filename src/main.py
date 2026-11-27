@@ -10,6 +10,7 @@ from event import *
 if __name__ == "__main__":
     response = requests.get(URL, headers=HEADERS)
     print(f"Status Code: {response.status_code}")
+    print(f"Selected Game: {GAME}")
 
     if response.status_code != 200:
         print("API is currently down.")
@@ -33,7 +34,8 @@ if __name__ == "__main__":
               "5. Process Events (Timestamp)\n"
               "6. Process Event (by SKU)\n"
               "7. Create Team Rankings\n"
-              "8. Simulate Match")
+              "8. Simulate Match\n"
+              "9. Update Cache\n")
 
         option = int(input("Enter option: "))
 
@@ -78,6 +80,8 @@ if __name__ == "__main__":
                 red_score = int(input("Red Score: "))
                 blue_score = int(input("Blue Score: "))
                 simulateMatch(r1, r2, b1, b2, red_score, blue_score)
+            case 9:
+                updateCache()
             case _:
                 print("Invalid number.")
 

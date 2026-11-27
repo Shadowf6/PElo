@@ -1,35 +1,18 @@
 import requests
 import json
-import time
 
 import consts
 from consts import *
 
 
 def createTeamRankings():
+    from event import get  # event.py imports this module, so import it here to avoid a circular import
+
     teams = []
     page = 1
 
     while True:
-        i = 0
-        data = {}
-
-        while True:
-            response = requests.get(f"{URL}/teams", headers=HEADERS,
-                                    params={"program": 1, "per_page": 250, "page": page})
-
-            if response.status_code != 200:
-                time.sleep(30 + i)
-                i += 5
-                continue
-
-            try:
-                data = response.json()
-                i = 0
-                break
-            except json.decoder.JSONDecodeError:
-                time.sleep(30 + i)
-                i += 5
+        data = get(f"{URL}/teams", params={"program": 1, "per_page": 250, "page": page})
 
         if not data.get("data"):
             break

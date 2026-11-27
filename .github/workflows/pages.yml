@@ -17,8 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Copy data into site
         run: |
-          cp Override-events.json website/events.json
-          cp Override.json website/elos.json
+          cp -r seasons website/seasons
           rm website/website.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
