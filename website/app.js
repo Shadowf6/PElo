@@ -3,7 +3,8 @@ let events = [], elos = {};
 // one folder per VEX game under seasons/<id>/{events,elos}.json (first = default); add a game by adding its folder and a line here
 const GAMES = { Override: { name: "Override", maxScore: 638, no49: true }, PushBack: { name: "Push Back", maxScore: 206 }, HighStakes: { name: "High Stakes", maxScore: 95 } }; // maxScore = MAX_SCORE in consts.py; no49: scores never end in 4 or 9
 const game = (g => g in GAMES ? g : Object.keys(GAMES)[0])(sessionStorage.getItem("game"));
-const LOCAL = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname); // team analysis needs website.py
+const LOCAL = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname); // locally, team analysis goes through website.py
+const KEY = window.ROBOTEVENTS_KEY; // deployed: injected by the Pages workflow, and the browser calls RobotEvents itself (the limit is per visitor IP, not shared)
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // each date (YYYY-MM-DD, or MM-DD for an end date) stays on one line; a wrapped range breaks before "to" or the second date
@@ -109,8 +110,8 @@ async function runEval(team, btn) {
   const out = app.querySelector("#evalout"), msg = app.querySelector("#evalmsg");
   btn.disabled = true; msg.textContent = " Running analysis…"; out.innerHTML = "";
   try {
-    const r = await fetch("eval?game=" + game + "&team=" + encodeURIComponent(team));
-    const lines = (await r.text()).split("\n").map(l => l.trim()).filter(Boolean);
+    const text = LOCAL ? await (await fetch("eval?game=" + game + "&team=" + encodeURIComponent(team))).text() : await evalTeam(team, game, KEY);
+    const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
     const scores = new Map(), notes = [];
     for (const l of lines) {
       const m = /^(\w+): (\d+)$/.exec(l);
@@ -122,7 +123,7 @@ async function runEval(team, btn) {
     msg.remove();
     btn.remove(); // results take the button's place
   } catch (err) {
-    msg.textContent = " Could not reach the server (is website.py running?)";
+    msg.textContent = LOCAL ? " Could not reach the server (is website.py running?)" : " " + err.message;
   }
   btn.disabled = false;
 }
@@ -136,7 +137,7 @@ function teamView(t) {
       <div><span>Elo</span>${t.elo ?? "–"}</div><div><span>Rank</span>${t.rank ?? "–"}</div>
       <div><span>Events</span>${t.evs.length}</div><div><span>Match Record</span>${sum("all")}</div><div><span>Qual Record</span>${sum("q")}</div><div><span>Elim Record</span>${sum("el")}</div>
     </div>
-    ${LOCAL ? `<div class="eval"><button id="eval">Run team analysis</button><span class="muted" id="evalmsg"></span><div id="evalout"></div></div>` : ""}
+    ${LOCAL || KEY ? `<div class="eval"><button id="eval">Run team analysis</button><span class="muted" id="evalmsg"></span><div id="evalout"></div></div>` : ""}
     <h2>Events</h2>
     <table class="events"><thead><tr><th>Date</th><th>Event</th><th>Record</th><th>Quals</th><th>Elo</th></tr></thead><tbody>
     ${[...t.evs].reverse().map(r => {

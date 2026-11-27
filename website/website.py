@@ -1,7 +1,6 @@
 import os, http.server, importlib, pathlib, re, sys, io, threading, contextlib, urllib.parse
 
 ROOT = pathlib.Path(__file__).parent.parent
-# every game lives in seasons/<game>/{events,elos}.json; data/ is only main.py's working copy
 GAMES = {g: ROOT / "seasons" / g for g in ("Override", "PushBack", "HighStakes")}
 eval_lock = threading.Lock()
 
@@ -56,7 +55,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     try:
-        import dotenv, requests  # eval.py needs these; fall back to the project venv if this Python lacks them
+        import dotenv, requests
     except ImportError:
         import subprocess
         venv = ROOT / ".venv" / "Scripts" / "python.exe"

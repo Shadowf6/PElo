@@ -6,7 +6,7 @@ from consts import *
 
 
 def createTeamRankings():
-    from event import get  # event.py imports this module, so import it here to avoid a circular import
+    from event import get
 
     teams = []
     page = 1
